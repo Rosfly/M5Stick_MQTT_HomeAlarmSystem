@@ -1,0 +1,244 @@
+# SPDX-License-Identifier: Apache-2.0
+# Kconfig for MQTT Alarm FSM Application
+
+menu "MQTT Alarm Application"
+
+menu "MQTT Configuration"
+
+config MQTT_BROKER_HOSTNAME
+	string "MQTT Broker Hostname"
+	default "broker.hivemq.com"
+	help
+	  Hostname or IP address of the MQTT broker to connect to.
+	  Default is HiveMQ public broker for testing.
+
+config MQTT_BROKER_PORT
+	int "MQTT Broker Port"
+	default 1883
+	range 1 65535
+	help
+	  TCP port number for MQTT broker connection.
+	  Default is 1883 (non-TLS MQTT).
+
+config MQTT_CLIENT_ID
+	string "MQTT Client ID"
+	default "IoT_device_365"
+	help
+	  Unique identifier for this MQTT client.
+	  Must be unique across all clients connecting to the broker.
+
+config MQTT_TOPIC_PREFIX
+	string "MQTT Topic Prefix"
+	default "devices/IoT_device_365"
+	help
+	  Base topic prefix for all MQTT messages.
+	  Topics will be: <prefix>/alive, <prefix>/status
+
+config MQTT_QOS_LEVEL
+	int "MQTT QoS Level"
+	default 1
+	range 0 2
+	help
+	  Quality of Service level for MQTT messages:
+	  0 = At most once (fire and forget)
+	  1 = At least once (acknowledged delivery)
+	  2 = Exactly once (assured delivery)
+
+config MQTT_KEEPALIVE_SEC
+	int "MQTT Keep-Alive Interval (seconds)"
+	default 20
+	range 5 300
+	help
+	  MQTT keep-alive interval in seconds.
+	  Broker will disconnect if no message received within 1.5x this value.
+
+config MQTT_RX_BUFFER_SIZE
+	int "MQTT RX Buffer Size"
+	default 128
+	range 64 1024
+	help
+	  Size of MQTT receive buffer in bytes.
+	  Should be large enough for expected incoming messages.
+
+config MQTT_TX_BUFFER_SIZE
+	int "MQTT TX Buffer Size"
+	default 192
+	range 64 1024
+	help
+	  Size of MQTT transmit buffer in bytes.
+	  Should be large enough for outgoing messages + headers.
+
+config MQTT_PAYLOAD_SIZE
+	int "MQTT Payload Buffer Size"
+	default 128
+	range 64 512
+	help
+	  Maximum size of MQTT message payload in bytes.
+
+config MQTT_TX_QUEUE_SIZE
+	int "MQTT Transmit Queue Size"
+	default 8
+	range 2 32
+	help
+	  Number of MQTT messages that can be queued for transmission.
+	  Messages are queued until PUBACK is received or max retries reached.
+	  Larger queue = more resilience to network issues, but uses more RAM.
+
+config MQTT_MAX_RETRIES
+	int "MQTT Maximum Retries"
+	default 3
+	range 1 10
+	help
+	  Maximum number of times to retry sending an MQTT message
+	  if PUBACK is not received.
+
+config MQTT_RETRY_DELAY_MS
+	int "MQTT Retry Delay (milliseconds)"
+	default 5000
+	range 1000 30000
+	help
+	  Initial delay before retrying a failed MQTT publish.
+	  Uses exponential backoff: delay doubles with each retry.
+
+config MQTT_PUBACK_TIMEOUT_MS
+	int "MQTT PUBACK Timeout (milliseconds)"
+	default 5000
+	range 1000 15000
+	help
+	  How long to wait for PUBACK before considering message lost.
+
+endmenu
+
+menu "Alarm System Configuration"
+
+config WORK_START_HOUR
+	int "Working hours start (24-hour format)"
+	default 9
+	range 0 23
+	help
+	  Hour when alarm system automatically activates.
+	  24-hour format: 0-23.
+
+config WORK_END_HOUR
+	int "Working hours end (24-hour format)"
+	default 15
+	range 0 23
+	help
+	  Hour when alarm system automatically deactivates.
+	  24-hour format: 0-23.
+
+config ALARM_COUNTDOWN_SEC
+	int "Activation countdown duration (seconds)"
+	default 20
+	range 5 120
+	help
+	  Countdown delay before system enters active monitoring mode.
+	  Allows time to exit the monitored area.
+
+config ALARM_CONFIRMATION_TIMEOUT_MS
+	int "Alarm confirmation timeout (milliseconds)"
+	default 15000
+	range 5000 60000
+	help
+	  Time to wait for second motion detection to confirm alarm.
+
+config PIR_PULSE_DURATION_MS
+	int "PIR sensor pulse duration (milliseconds)"
+	default 8000
+	range 3000 15000
+	help
+	  Typical PIR sensor output pulse duration.
+	  Used to filter out false triggers from first pulse tail.
+
+config MQTT_HEARTBEAT_INTERVAL_SEC
+	int "MQTT heartbeat interval (seconds)"
+	default 120
+	range 30 600
+	help
+	  Interval for publishing periodic "alive" heartbeat messages.
+
+config IMU_MOVEMENT_THRESHOLD_G
+	int "IMU movement detection threshold (milli-g)"
+	default 1000
+	range 100 5000
+	help
+	  Acceleration change threshold for device movement detection.
+	  Value in milli-g (1000 = 1.0g).
+	  Detects if someone picks up or moves the device.
+
+endmenu
+
+menu "System Timing Configuration"
+
+config FSM_POLL_INTERVAL_SEC
+	int "State machine poll interval (seconds)"
+	default 2
+	range 1 60
+	help
+	  Interval for main state machine periodic checks.
+	  Lower = more responsive, higher = lower power consumption.
+
+config MQTT_POLL_INTERVAL_SEC
+	int "MQTT poll interval (seconds)"
+	default 5
+	range 1 30
+	help
+	  Interval for MQTT keep-alive polling when connected.
+
+config DISPLAY_UPDATE_INTERVAL_SEC
+	int "Display update interval (seconds)"
+	default 1
+	range 1 10
+	help
+	  How often to refresh the display with current state/time.
+
+config IMU_CHECK_INTERVAL_SEC
+	int "IMU check interval (seconds)"
+	default 1
+	range 1 30
+	help
+	  Interval for checking IMU for movement detection.
+
+endmenu
+
+menu "NTP Time Synchronization"
+
+config NTP_SERVER
+	string "NTP Server Hostname"
+	default "pool.ntp.org"
+	help
+	  NTP server to use for time synchronization.
+
+config NTP_TIMEOUT_MS
+	int "NTP Query Timeout (milliseconds)"
+	default 5000
+	range 1000 30000
+	help
+	  Timeout for NTP server query.
+
+config TIMEZONE_POSIX
+	string "POSIX Timezone String"
+	default "CET-1CEST,M3.5.0,M10.5.0/3"
+	help
+	  POSIX TZ string for timezone with automatic DST handling.
+	  Format: STD offset DST [offset],start[/time],end[/time]
+
+	  Examples:
+	  - "CET-1CEST,M3.5.0,M10.5.0/3" = Central European Time (Berlin)
+	    - CET-1: Standard time is UTC+1 (note: sign is reversed!)
+	    - CEST: Daylight saving time name
+	    - M3.5.0: DST starts last (5th) Sunday (0) of March (3) at 02:00
+	    - M10.5.0/3: DST ends last Sunday of October at 03:00
+
+	  - "EST5EDT,M3.2.0,M11.1.0" = US Eastern Time
+	  - "PST8PDT,M3.2.0,M11.1.0" = US Pacific Time
+	  - "GMT0BST,M3.5.0/1,M10.5.0" = UK Time
+	  - "UTC0" = UTC (no DST)
+
+	  See: https://www.gnu.org/software/libc/manual/html_node/TZ-Variable.html
+
+endmenu
+
+endmenu # MQTT Alarm Application
+
+source "Kconfig.zephyr"

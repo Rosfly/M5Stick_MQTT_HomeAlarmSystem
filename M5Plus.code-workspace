@@ -1,0 +1,97 @@
+{
+	"folders": [
+    {
+        "path": "../../../..",
+        "name": "zephyrproject"
+    },
+    {
+        "path": "..",
+        "name": "my projects in /samples"
+    },
+    {
+        "path": ".",
+        "name": "current project"
+    }
+	],
+	"settings": {
+        // Hush CMake
+		"cmake.configureOnOpen": false,
+
+		// IntelliSense
+		"C_Cpp.default.compilerPath": "${userHome}/zephyr-sdk-0.17.2/xtensa-espressif_esp32_zephyr-elf/bin/xtensa-espressif_esp32_zephyr-elf-gcc",
+		"C_Cpp.default.compileCommands": "${workspaceFolder:zephyrproject}/build/compile_commands.json",
+
+        //Python venv activation
+        "python.defaultInterpreterPath": "${workspaceFolder:zephyrproject}/.venv/bin/python3",
+
+		// File Associations
+		"files.associations": {
+		}
+    },
+	"tasks": {
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "West Build",
+			"type": "shell",
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"options": {
+				"cwd": "${workspaceFolder:zephyrproject}"
+			},
+			"command": "/bin/bash",
+			"args": [
+				"-c",
+				"source ${workspaceFolder:zephyrproject}/.venv/bin/activate && west build -p always -b m5stickc_plus/esp32/procpu -s ${workspaceFolder:current project}"
+			],
+			"problemMatcher": [
+				"$gcc"
+			]
+		},
+		{
+			"label": "West Flash",
+			"type": "shell",
+			"options": {
+				"cwd": "${workspaceFolder:zephyrproject}"
+			},
+			"command": "/bin/bash",
+			"args": [
+				"-c",
+				"source ${workspaceFolder:zephyrproject}/.venv/bin/activate && west flash"
+			],
+			"problemMatcher": [
+				"$gcc"
+			]
+		}
+	],
+	"inputs": [
+		{
+			"id": "board",
+			"type": "promptString",
+			"default": "m5stickc_plus/esp32/procpu",
+			"description": "See https://docs.zephyrproject.org/latest/boards/index.html"
+		},
+		{
+			"id": "pristine",
+			"type": "pickString",
+			"description": "Choose when to run a pristine build",
+			"default": "auto",
+			"options": [
+				"auto",
+				"always",
+				"never"
+                ]
+            }
+        ]
+	},
+	"extensions": {
+		"recommendations": [
+			"ms-vscode.cpptools-extension-pack",
+			"ms-python.python",
+			"ms-vscode.vscode-embedded-tools",
+			"ms-vscode.vscode-serial-monitor"
+		]
+	}
+}

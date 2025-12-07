@@ -1,0 +1,48 @@
+# Zephyr build artifacts
+build/
+.west/
+*.o
+*.elf
+*.map
+*.bin
+*.hex
+*.lst
+*.log
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+.cmake/
+
+# IDE and editor files
+.vscode/settings.json
+.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+.env
+*.egg-info/
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Temporary files
+*.tmp
+*.temp
+
+# OS-specific
+Thumbs.db
+desktop.ini

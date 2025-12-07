@@ -1,0 +1,56 @@
+sample:
+  description: MQTT-based alarm system with 6-state FSM, dual motion detection,
+    and automatic DST handling for M5StickC Plus
+  name: MQTT Alarm FSM
+
+common:
+  # Memory requirements for ESP32-PICO-D4 on M5StickC Plus
+  min_ram: 192
+  min_flash: 4096
+
+  tags:
+    - mqtt
+    - wifi
+    - networking
+    - sensors
+    - fsm
+    - iot
+    - security
+
+  # This sample requires specific hardware (M5StickC Plus with PIR sensor)
+  # and network connectivity, so it's not suitable for automated testing
+  # on generic platforms
+  platform_exclude:
+    - native_sim
+    - qemu_x86
+    - qemu_cortex_m3
+
+  # Required Zephyr subsystems
+  depends_on:
+    - wifi
+    - mqtt
+    - sntp
+    - rtc
+    - nvs
+    - gpio
+    - i2c
+
+  # Harness disabled - requires manual setup (WiFi credentials, MQTT broker, PIR sensor)
+  harness: manual
+
+  # This sample is specific to M5StickC Plus hardware
+  filter: dt_compat_enabled("espressif,esp32")
+
+# No automated tests defined - this sample requires:
+# - WiFi network credentials
+# - MQTT broker (public or private)
+# - PIR motion sensor on GPIO4
+# - Cloud service for Telegram notifications (optional)
+# - Manual interaction (button presses, motion triggers)
+#
+# For manual testing:
+# 1. Configure WiFi via serial console: wifi connect "SSID" "password"
+# 2. Wait for MQTT connection (check logs)
+# 3. Test state transitions by pressing button
+# 4. Test motion detection by triggering PIR sensor
+# 5. Verify Telegram notifications via cloud service
